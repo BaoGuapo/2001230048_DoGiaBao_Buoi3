@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Tỷ Giá Ngoại Tệ</title>
+</head>
+<body>
+
+<div class="container">
+    <h2>Tỷ Giá Ngoại Tệ (Base: USD)</h2>
+    <div class="update-time" id="lastUpdated">Đang tải dữ liệu...</div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Mã Tiền Tệ</th>
+                <th>Tỷ Giá</th>
+            </tr>
+        </thead>
+        <tbody id="ratesBody">
+            <tr><td colspan="2">Đang tải...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Hàm gọi PHP để lấy dữ liệu và render ra bảng
+    function fetchRates() {
+        const timeLabel = document.getElementById('lastUpdated');
+        timeLabel.innerText = "Đang làm mới dữ liệu...";
+
+        fetch('api.php')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'error') {
+                    timeLabel.innerText = "Lỗi: " + data.message;
+                    timeLabel.style.color = "red";
+                    return;
+                }
+
+                const tbody = document.getElementById('ratesBody');
+                tbody.innerHTML = ''; // Xóa dòng "Đang tải..."
+                
+                const rates = data.rates;
+                // Chỉ chọn lọc hiển thị một số đồng tiền phổ biến
+                const displayCurrencies = ['EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'CHF', 'CNY', 'SGD'];
+
+                displayCurrencies.forEach(currency => {
+                    if(rates[currency]) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${currency}</strong></td>
+                            <td>${rates[currency]}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+                });
+
+                // Ghi nhận thời gian cập nhật thành công
+                const now = new Date();
+                timeLabel.innerText = 'Cập nhật lần cuối: ' + now.toLocaleTimeString('vi-VN');
+                timeLabel.style.color = "#28a745";
+            })
+            .catch(error => {
+                console.error('Lỗi khi tải dữ liệu:', error);
+                timeLabel.innerText = 'Lỗi kết nối đến máy chủ!';
+                timeLabel.style.color = "red";
+            });
+    }
+
+    // 1. Chạy ngay lập tức khi người dùng vừa mở trang
+    fetchRates();
+
+    // 2. Thiết lập vòng lặp chạy hàm fetchRates mỗi 10 phút
+    // Công thức tính ms: 10 phút * 60 giây * 1000 mili-giây = 600,000 ms
+    setInterval(fetchRates, 600000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List JSON & PHP</title>
+</head>
+<body>
+
+<div class="container">
+    <h2>Danh Sách Công Việc</h2>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Nhập công việc mới...">
+        <button onclick="addTask()">Thêm</button>
+    </div>
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    let todos = []; // Mảng chứa dữ liệu công việc
+
+    // 1. Tải dữ liệu từ PHP khi mở trang
+    window.onload = function() {
+        fetch('api.php')
+            .then(response => response.json())
+            .then(data => {
+                todos = data;
+                renderTasks();
+            });
+    };
+
+    // 2. Hàm vẽ danh sách ra HTML
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        
+        todos.forEach((task, index) => {
+            const li = document.createElement('li');
+            if (task.completed) li.classList.add('completed');
+            
+            li.innerHTML = `
+                <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
+                <span class="todo-text" onclick="toggleTask(${index})">${task.text}</span>
+                <button class="delete-btn" onclick="deleteTask(${index})">Xóa</button>
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    // 3. Hàm lưu dữ liệu xuống PHP
+    function saveToServer() {
+        fetch('api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(todos)
+        });
+    }
+
+    // 4. Các chức năng xử lý
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const text = input.value.trim();
+        if (text === '') return alert('Vui lòng nhập công việc!');
+        
+        todos.push({ text: text, completed: false });
+        input.value = ''; // Xóa ô nhập liệu
+        
+        renderTasks(); // Cập nhật giao diện
+        saveToServer(); // Lưu xuống server
+    }
+
+    function toggleTask(index) {
+        todos[index].completed = !todos[index].completed; // Đảo ngược trạng thái
+        renderTasks();
+        saveToServer();
+    }
+
+    function deleteTask(index) {
+        todos.splice(index, 1); // Xóa phần tử tại vị trí index
+        renderTasks();
+        saveToServer();
+    }
+</script>
+
+</body>
+</html>

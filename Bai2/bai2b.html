@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <input type="text" id="txt" placeholder="Nhap gi do">
+        <button onclick="showText()">Hien thi</button>
+        <div id="output"></div>
+        <script>
+            //Lay output ở trên in ra màn hình
+            function showText(){
+                document.getElementById("output").innerText = document.getElementById("txt").value;
+            }
+        </script>
+    </body>
+</html>

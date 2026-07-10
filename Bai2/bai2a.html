@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <button onclick="changeBg()">
+            Doi mau nen
+        </button>
+        <script>
+            //lấy # làm mặc định thay đổi mã số sau nó để thay đổi màu
+            function changeBg(){
+                document.body.style.backgroundColor = "#"+Math.floor(Math.random() * 16777215).toString(16);
+            }
+        </script>
+    </body>
+</html>

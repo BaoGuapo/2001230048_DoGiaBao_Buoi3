@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">Đăng Ký Tài Khoản</h2>
+    <form id="registerForm" action="register.php" method="POST" onsubmit="return validateForm()">
+        
+        <div class="form-group">
+            <label>Họ và tên (NAME):</label>
+            <input type="text" id="name" name="name">
+            <span id="nameError" class="error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="text" id="email" name="email">
+            <span id="emailError" class="error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Mật khẩu (password):</label>
+            <input type="password" id="password" name="password">
+            <span id="passwordError" class="error"></span>
+        </div>
+
+        <button type="submit">Đăng Ký</button>
+    </form>
+</div>
+
+<script>
+    // Hàm kiểm tra form bằng JavaScript
+    function validateForm() {
+        let isValid = true;
+        
+        // Lấy giá trị từ form và xóa khoảng trắng 2 đầu
+        let name = document.getElementById('name').value.trim();
+        let email = document.getElementById('email').value.trim();
+        let password = document.getElementById('password').value;
+
+        // Reset thông báo lỗi
+        document.getElementById('nameError').innerText = "";
+        document.getElementById('emailError').innerText = "";
+        document.getElementById('passwordError').innerText = "";
+
+        // Kiểm tra Họ tên
+        if (name === "") {
+            document.getElementById('nameError').innerText = "Vui lòng nhập họ và tên.";
+            isValid = false;
+        }
+
+        // Kiểm tra Email
+        let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Biểu thức chính quy ktra email
+        if (email === "") {
+            document.getElementById('emailError').innerText = "Vui lòng nhập email.";
+            isValid = false;
+        } else if (!emailRegex.test(email)) {
+            document.getElementById('emailError').innerText = "Email không đúng định dạng.";
+            isValid = false;
+        }
+
+        // Kiểm tra Mật khẩu
+        if (password === "") {
+            document.getElementById('passwordError').innerText = "Vui lòng nhập mật khẩu.";
+            isValid = false;
+        } else if (password.length < 6) {
+            document.getElementById('passwordError').innerText = "Mật khẩu phải từ 6 ký tự.";
+            isValid = false;
+        }
+
+        // Nếu isValid = true thì form mới được gửi sang PHP, false thì bị chặn lại
+        return isValid; 
+    }
+</script>
+
+</body>
+</html>
